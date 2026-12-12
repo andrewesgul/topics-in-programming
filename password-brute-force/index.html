@@ -76,9 +76,9 @@ function analyzePassword(){
  const panel=$('passwordResult');
  if(!value){panel.innerHTML='<div class="k">Hasil analisis</div><div class="v" style="font-size:17px">Masukkan password contoh terlebih dahulu.</div>';return}
  const chars=[...value], symbols=sets.symbols.chars;
- const hasLower=chars.some(ch=>/[a-z]/.test(ch)),hasUpper=chars.some(ch=>/[A-Z]/.test(ch)),hasDigit=chars.some(ch=>/[0-9]/.test(ch)),hasSymbol=chars.some(ch=>symbols.includes(ch)),hasSpace=chars.some(ch=>/\\s/.test(ch));
+ const hasLower=chars.some(ch=>/[a-z]/.test(ch)),hasUpper=chars.some(ch=>/[A-Z]/.test(ch)),hasDigit=chars.some(ch=>/[0-9]/.test(ch)),hasSymbol=chars.some(ch=>symbols.includes(ch)),hasSpace=chars.some(ch=>/\s/.test(ch));
  const knownPool=(hasLower?26:0)+(hasUpper?26:0)+(hasDigit?10:0)+(hasSymbol?symbols.length:0)+(hasSpace?1:0);
- const extras=[...new Set(chars.filter(ch=>!/[a-zA-Z0-9]/.test(ch)&&!symbols.includes(ch)&&!/\\s/.test(ch)))].length;
+ const extras=[...new Set(chars.filter(ch=>!/[a-zA-Z0-9]/.test(ch)&&!symbols.includes(ch)&&!/\s/.test(ch)))].length;
  const pool=knownPool+extras, L=chars.length, speed=Math.max(1,+$('speed').value||1);
  const logN=L*Math.log2(Math.max(1,pool)), logWorst=logN-Math.log2(speed), logAvg=logWorst-1;
  function fromLogSeconds(logSeconds){
