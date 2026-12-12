@@ -66,10 +66,38 @@ $('total').textContent=big(N);$('entropy').textContent=fmt(entropy)+' bit';$('av
 $('comparison').innerHTML=Object.entries(sets).map(([key,s])=>{const val=Math.pow(s.chars.length,L),w=Math.log10(val),max=Math.log10(Math.pow(sets.mixed.chars.length,L));return '<div class="compare-row"><span>'+s.name+'</span><div class="track"><i style="width:'+Math.max(2,w/max*100)+'%"></i></div><b>'+fmt(Math.log2(val))+' bit</b></div>'}).join('');
 document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
 }
-function candidate(){const chars=sets[mode].chars,L=+$('length').value;let s='';for(let i=0;i<L;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
 function stop(){if(timer)clearInterval(timer);timer=null;$('start').disabled=false}
-function run(){stop();step=0;$('state').textContent='Status: animasi berjalan';$('state').className='ok';$('start').disabled=true;timer=setInterval(()=>{step++;$('candidate').textContent='Ruang pencarian: '+big(Math.pow(sets[mode].chars.length,+$('length').value))+' kemungkinan';$('attempt').textContent='Kandidat visual: '+candidate();$('progress').style.width=step+'%';$('progressText').textContent='Visualisasi proses pencarian';$('counter').textContent=step+' / 100';if(step>=100){stop();$('state').textContent='Status: demo selesai — tidak ada password yang diuji';$('state').className='warn';$('progressText').textContent='Simulasi visual selesai'}} ,100)}
-function reset(){stop();step=0;$('candidate').textContent='Mempersiapkan ruang kemungkinan...';$('attempt').textContent='Kandidat visual: —';$('state').textContent='Status: siap dijalankan';$('state').className='warn';$('progress').style.width='0%';$('progressText').textContent='Demo belum dimulai';$('counter').textContent='0 / 100'}
+function run(){
+ const target=$('samplePassword').value;
+ if(!target){
+  $('state').textContent='Status: masukkan password pada kolom uji password terlebih dahulu';
+  $('state').className='warn';
+  $('attempt').textContent='Kandidat visual: —';
+  $('progressText').textContent='Animasi membutuhkan input password di atas';
+  return;
+ }
+ stop();step=0;
+ const chars=[...target], total=chars.length;
+ $('state').textContent='Status: animasi menguji input password';$('state').className='ok';$('start').disabled=true;
+ $('candidate').textContent='Target: '+target+' · '+total+' karakter';
+ $('attempt').textContent='Kandidat visual: '+('＿'.repeat(total));
+ timer=setInterval(()=>{
+  step++;
+  const visible=chars.slice(0,step).join('');
+  const remaining='＿'.repeat(Math.max(0,total-step));
+  $('attempt').textContent='Kandidat visual: '+visible+remaining;
+  $('progress').style.width=(step/total*100)+'%';
+  $('progressText').textContent='Mencocokkan karakter '+step+' dari '+total;
+  $('counter').textContent=step+' / '+total;
+  if(step>=total){
+   stop();
+   $('state').textContent='Status: simulasi selesai — kandidat cocok dengan input';
+   $('state').className='ok';
+   $('progressText').textContent='Seluruh karakter input telah ditampilkan';
+  }
+ },350);
+}
+function reset(){stop();step=0;$('candidate').textContent='Menunggu password dari kolom input di atas...';$('attempt').textContent='Kandidat visual: —';$('state').textContent='Status: siap dijalankan';$('state').className='warn';$('progress').style.width='0%';$('progressText').textContent='Demo belum dimulai';$('counter').textContent='0 / 0'}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;reset();calc()}));
 function analyzePassword(){
  const value=$('samplePassword').value;
