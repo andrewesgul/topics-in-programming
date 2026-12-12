@@ -88,6 +88,6 @@ function run(){
 function reset(){stop();step=0;stats=null;testPool='';$('candidate').textContent='Menunggu input password...';$('attempt').textContent='Kandidat percobaan: —';$('state').textContent='Status: siap dijalankan';$('state').className='warn';$('progress').style.width='0%';$('progressText').textContent='Simulasi belum dimulai';$('counter').textContent='0 / 100';$('passwordResult').innerHTML='<div class="k">Hasil analisis</div><div class="v" style="font-size:17px">Masukkan password lalu jalankan simulasi.</div>';['oneGuess','hundredGuess','passwordAverage','passwordWorst'].forEach(id=>$(id).textContent='—')}
 $('samplePassword').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
 $('clearPassword').addEventListener('click',()=>{$('samplePassword').value='';reset()});
-$('length').addEventListener('input',()=>{reset();calc()});$('speed').addEventListener('input',calc);$('start').addEventListener('click',run);$('reset').addEventListener('click',reset);calc();
+$('length').addEventListener('input',()=>{reset();calc()});$('speed').addEventListener('input',()=>{calc();if($('samplePassword').value)passwordStats($('samplePassword').value)});$('start').addEventListener('click',run);$('reset').addEventListener('click',reset);calc();
 })();
 </script></body></html>
