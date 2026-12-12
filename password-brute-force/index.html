@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<title>Password Brute Force Simulator — Cyber Lab</title>
+<style>
+:root{--bg:#080d19;--panel:#101a2c;--panel2:#14223a;--line:#263957;--text:#edf4ff;--muted:#9aabc5;--cyan:#56e0cf;--blue:#82a9ff;--violet:#b69cff;--yellow:#ffd479;--red:#ff8b9a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#1b3150 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1160px;margin:auto;padding:28px 22px 60px}.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:54px}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--cyan)}.pill{border:1px solid #31506c;color:var(--cyan);border-radius:30px;padding:6px 12px;font-size:12px}
+.hero{max-width:790px;margin-bottom:34px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,62px);line-height:1.06;letter-spacing:-.045em;margin:12px 0 16px}.hero h1 em{font-style:normal;color:var(--cyan)}.hero p{color:var(--muted);max-width:690px;font-size:16px}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.card{background:linear-gradient(145deg,rgba(20,34,58,.96),rgba(13,23,40,.96));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 14px 40px #0003}.card h2{font-size:18px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0 22px}.tab{background:#0d1728;color:var(--muted);border:1px solid var(--line);padding:11px 6px;border-radius:11px;cursor:pointer;font-weight:700}.tab.active{color:var(--cyan);border-color:#4dcab9;background:#16313c}.tab small{display:block;font-size:10px;font-weight:500}
+label{display:flex;justify-content:space-between;gap:12px;color:#d9e5f8;font-weight:650;font-size:13px;margin:18px 0 8px}output{color:var(--cyan);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan)}input[type=number]{width:130px;background:#0a1424;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.note{font-size:12px;color:var(--muted)}.charbox{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.char{background:#0b1728;border:1px solid #2b4260;border-radius:7px;padding:5px 9px;font:12px ui-monospace,monospace;color:#bcd0ed}
+.result{display:flex;flex-direction:column;gap:14px}.metric{background:#0b1627;border:1px solid #263a56;border-radius:13px;padding:15px}.metric .k{color:var(--muted);font-size:12px}.metric .v{font-size:clamp(21px,3vw,29px);font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}.metric .v.cyan{color:var(--cyan)}.metric .v.blue{color:var(--blue)}.twometrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formula{font:13px ui-monospace,monospace;background:#091321;border:1px solid var(--line);padding:12px;border-radius:10px;color:#b9c9e2;overflow-wrap:anywhere}
+.sim{margin-top:18px}.terminal{background:#060d17;border:1px solid #243753;border-radius:12px;padding:15px;font:12px/1.8 ui-monospace,monospace;min-height:116px;color:#a8bfdc}.terminal .ok{color:var(--cyan)}.terminal .warn{color:var(--yellow)}.scan{height:7px;background:#1b2a41;border-radius:20px;overflow:hidden;margin:14px 0 8px}.scan>i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:20px;transition:width .35s}.actions{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}button.primary,button.secondary{border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer}button.primary{background:var(--cyan);color:#06201e}button.secondary{background:#1b2c47;color:#d9e8ff;border:1px solid #355071}button:disabled{opacity:.5;cursor:not-allowed}
+.compare{margin-top:18px}.compare-row{display:grid;grid-template-columns:100px 1fr 115px;gap:10px;align-items:center;margin:13px 0;font-size:12px}.track{height:9px;background:#1b2a41;border-radius:20px;overflow:hidden}.track i{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#718fff,#56e0cf)}.compare-row b{text-align:right;color:#d9e7f8;font-variant-numeric:tabular-nums}
+.explain{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mini{padding:16px;border-radius:13px;background:#101a2b;border:1px solid var(--line)}.mini strong{display:block;margin-bottom:5px}.mini p{color:var(--muted);font-size:12px;margin:0}
+footer{margin-top:30px;color:#8294af;font-size:12px;text-align:center}.disclaimer{margin-top:14px;border-left:3px solid var(--yellow);padding:10px 13px;background:#241f17;color:#d9c9a5;border-radius:0 9px 9px 0;font-size:12px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.nav{margin-bottom:36px}.explain{grid-template-columns:1fr}.wrap{padding:20px 14px 40px}}@media(max-width:440px){.tabs{grid-template-columns:repeat(2,1fr)}.twometrics{grid-template-columns:1fr 1fr}.card{padding:17px}.compare-row{grid-template-columns:75px 1fr 90px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="nav"><div class="brand">CYBER<span>LAB</span> / LEARN</div><div class="pill">EDUCATIONAL SIMULATOR</div></header>
+<section class="hero"><div class="eyebrow">Password security · Interactive lab</div><h1>Seberapa kuat <em>password</em> kamu?</h1><p>Pelajari bagaimana ruang kemungkinan password bertambah ketika panjang dan variasi karakter berubah. Pilih kategori, atur parameter, lalu amati simulasi dan estimasi matematisnya.</p></section>
+<section class="grid">
+<div class="card"><h2>01 / Konfigurasi password</h2><p class="sub">Pilih jenis karakter dan panjang password hipotetis.</p>
+<div class="tabs" role="tablist" aria-label="Kategori karakter">
+<button class="tab active" data-mode="letters">Aa<small>Huruf</small></button><button class="tab" data-mode="numbers">123<small>Angka</small></button><button class="tab" data-mode="symbols">!@#<small>Simbol</small></button><button class="tab" data-mode="mixed">Aa#<small>Campuran</small></button></div>
+<div class="row"><label for="length">Panjang password</label><output id="lengthOut">8 karakter</output></div><input id="length" type="range" min="1" max="20" value="8">
+<div class="row"><label for="speed">Kecepatan tebakan asumsi</label><input id="speed" type="number" min="1" max="1000000000000" step="1000" value="1000000"></div><div class="note">Tebakan per detik (asumsi untuk perhitungan, bukan benchmark nyata).</div>
+<div class="row"><label>Set karakter yang digunakan</label><span class="note" id="poolSize">52 karakter</span></div><div class="charbox" id="charbox"></div>
+<div class="disclaimer">Simulasi ini tidak meminta, menyimpan, atau memeriksa password asli. Tidak ada koneksi ke akun maupun layanan eksternal.</div>
+<div class="sim"><h2>02 / Visualisasi percobaan</h2><p class="sub">Animasi menampilkan contoh kandidat acak untuk menjelaskan proses pencarian, bukan menjalankan cracking.</p>
+<div class="terminal" aria-live="polite"><div><span class="ok">●</span> simulator@cyberlab:~$ initialize_demo</div><div id="candidate">Mempersiapkan ruang kemungkinan...</div><div id="attempt">Kandidat visual: —</div><div id="state" class="warn">Status: siap dijalankan</div></div><div class="scan"><i id="progress"></i></div><div class="row"><span class="note" id="progressText">Demo belum dimulai</span><span class="note" id="counter">0 / 100</span></div><div class="actions"><button class="primary" id="start">▶ Jalankan animasi</button><button class="secondary" id="reset">↺ Reset</button></div></div>
+</div>
+<div class="card result"><div><h2>03 / Hasil perhitungan</h2><p class="sub">Jumlah kombinasi dan estimasi waktu pencarian secara teoritis.</p></div>
+<div class="metric"><div class="k">Total kemungkinan kombinasi</div><div class="v cyan" id="total">208.827.064.576</div></div>
+<div class="twometrics"><div class="metric"><div class="k">Entropi teoritis</div><div class="v blue" id="entropy">45,60 bit</div></div><div class="metric"><div class="k">Rata-rata waktu pencarian</div><div class="v" id="average">1,21 hari</div></div></div>
+<div class="metric"><div class="k">Waktu terburuk (seluruh kombinasi)</div><div class="v" id="worst">2,42 hari</div></div>
+<div class="formula" id="formula">N = R<sup>L</sup> = 52<sup>8</sup></div>
+<div class="compare"><h2>04 / Perbandingan kategori</h2><p class="sub">Perbandingan ruang kombinasi pada panjang yang sama.</p><div id="comparison"></div></div>
+</div></section>
+<section class="explain"><div class="mini"><strong>Ruang pencarian</strong><p>Jika tersedia R karakter dan password memiliki panjang L, jumlah kemungkinan adalah R pangkat L.</p></div><div class="mini"><strong>Entropi</strong><p>Ukuran ketidakpastian teoretis: H = L × log₂(R), dalam satuan bit.</p></div><div class="mini"><strong>Waktu estimasi</strong><p>Rata-rata pencarian diasumsikan setengah dari seluruh ruang kemungkinan, dibagi laju tebakan per detik.</p></div></section>
+<footer>CYBERLAB LEARNING PROJECT · Password strength & probability · 100% client-side</footer>
+</main>
+<script>
+(()=>{'use strict';
+const sets={letters:{name:'Huruf',chars:'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',preview:'a b c ... z A B ... Z'},numbers:{name:'Angka',chars:'0123456789',preview:'0 1 2 3 4 5 6 7 8 9'},symbols:{name:'Simbol',chars:'!@#$%^&*()-_=+[]{};:,.?',preview:'! @ # $ % ^ & * ...'},mixed:{name:'Campuran',chars:'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+[]{};:,.?',preview:'Huruf + angka + simbol'}};
+let mode='letters',timer=null,step=0;
+const $=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(n);
+function human(seconds){if(!isFinite(seconds)||seconds>3.15e16)return 'lebih dari 1 miliar tahun';if(seconds<1)return 'kurang dari 1 detik';const units=[['tahun',31557600],['hari',86400],['jam',3600],['menit',60],['detik',1]];for(const [name,size] of units)if(seconds>=size)return fmt(seconds/size)+' '+name;return 'kurang dari 1 detik'}
+function big(n){if(n<1e6)return fmt(n);const units=[['kuadriliun',1e15],['triliun',1e12],['miliar',1e9],['juta',1e6]];for(const [name,size] of units)if(n>=size)return fmt(n/size)+' '+name;return fmt(n)}
+function calc(){const L=+$('length').value,R=sets[mode].chars.length,speed=Math.max(1,+$('speed').value||1),N=Math.pow(R,L),entropy=L*Math.log2(R),worst=N/speed;
+$('lengthOut').textContent=L+' karakter';$('poolSize').textContent=R+' karakter';$('charbox').innerHTML='<span class="char">'+sets[mode].preview+'</span>';
+$('total').textContent=big(N);$('entropy').textContent=fmt(entropy)+' bit';$('average').textContent=human(worst/2);$('worst').textContent=human(worst);$('formula').innerHTML='N = R<sup>L</sup> = '+R+'<sup>'+L+'</sup> ≈ '+big(N);
+$('comparison').innerHTML=Object.entries(sets).map(([key,s])=>{const val=Math.pow(s.chars.length,L),w=Math.log10(val),max=Math.log10(Math.pow(sets.mixed.chars.length,L));return '<div class="compare-row"><span>'+s.name+'</span><div class="track"><i style="width:'+Math.max(2,w/max*100)+'%"></i></div><b>'+fmt(Math.log2(val))+' bit</b></div>'}).join('');
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+}
+function candidate(){const chars=sets[mode].chars,L=+$('length').value;let s='';for(let i=0;i<L;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
+function stop(){if(timer)clearInterval(timer);timer=null;$('start').disabled=false}
+function run(){stop();step=0;$('state').textContent='Status: animasi berjalan';$('state').className='ok';$('start').disabled=true;timer=setInterval(()=>{step++;$('candidate').textContent='Ruang pencarian: '+big(Math.pow(sets[mode].chars.length,+$('length').value))+' kemungkinan';$('attempt').textContent='Kandidat visual: '+candidate();$('progress').style.width=step+'%';$('progressText').textContent='Visualisasi proses pencarian';$('counter').textContent=step+' / 100';if(step>=100){stop();$('state').textContent='Status: demo selesai — tidak ada password yang diuji';$('state').className='warn';$('progressText').textContent='Simulasi visual selesai'}} ,100)}
+function reset(){stop();step=0;$('candidate').textContent='Mempersiapkan ruang kemungkinan...';$('attempt').textContent='Kandidat visual: —';$('state').textContent='Status: siap dijalankan';$('state').className='warn';$('progress').style.width='0%';$('progressText').textContent='Demo belum dimulai';$('counter').textContent='0 / 100'}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;reset();calc()}));
+$('length').addEventListener('input',()=>{reset();calc()});$('speed').addEventListener('input',calc);$('start').addEventListener('click',run);$('reset').addEventListener('click',reset);calc();
+})();
+</script></body></html>
