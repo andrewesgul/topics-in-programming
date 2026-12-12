@@ -70,7 +70,7 @@ function passwordStats(value){
  const extras=[...new Set(chars.filter(ch=>!/[a-zA-Z0-9]/.test(ch)&&!symbols.includes(ch)&&!/\\s/.test(ch)))];
  testPool=(lower?'abcdefghijklmnopqrstuvwxyz':'')+(upper?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'')+(digit?'0123456789':'')+(symbol?symbols:'')+(space?' ':'')+extras.join('');
  const pool=Math.max(1,[...new Set([...testPool])].length),L=chars.length,speed=Math.max(1,+$('speed').value||1);
- const logN=L*Math.log2(pool)-Math.log2(pool-1),logWorst=logN-Math.log2(speed),logAvg=logWorst-1;
+ const logN=pool>1?L*Math.log2(pool)+Math.log2(pool/(pool-1))+Math.log2(1-Math.pow(pool,-L)):Math.log2(L),logWorst=logN-Math.log2(speed),logAvg=logWorst-1;
  function duration(logSeconds){if(logSeconds<0)return 'kurang dari 1 detik';const years=logSeconds-Math.log2(31557600);if(years>Math.log2(1e9))return 'lebih dari 1 miliar tahun';if(years>0)return fmt(Math.pow(2,years))+' tahun';return human(Math.pow(2,logSeconds))}
  function chance(guesses){const lp=Math.log2(guesses)-logN;if(lp>=0)return '100%';if(lp>-20)return fmt(Math.pow(2,lp)*100)+'%';return '≈ 2^'+fmt(lp)+'%'}
  $('passwordResult').innerHTML='<div class="k">Hasil analisis password</div><div class="v cyan" style="font-size:20px">'+L+' karakter · '+pool+' karakter dalam kumpulan</div><div class="note">Karakter terdeteksi: '+[lower?'huruf kecil':'',upper?'huruf besar':'',digit?'angka':'',symbol?'simbol':'',space?'spasi':'',extras.length?'karakter lain':''].filter(Boolean).join(', ')+'</div><div class="note" style="margin-top:6px">Ruang pencarian teoritis (panjang 1–'+L+'): '+(logN<52?fmt(Math.pow(2,logN)):'≈ 2^'+fmt(logN))+' kandidat · Kecepatan asumsi: '+fmt(speed)+' tebakan/detik.</div>';
