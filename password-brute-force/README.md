@@ -6,6 +6,7 @@ Website edukasi interaktif untuk memahami probabilitas dan kompleksitas password
 - Empat kategori karakter: huruf, angka, simbol, dan campuran.
 - Pengaturan panjang password (1–20 karakter).
 - Pengaturan asumsi kecepatan tebakan per detik.
+- Input password contoh untuk analisis lokal: deteksi kategori karakter, ruang kombinasi, estimasi rata-rata, dan waktu terburuk.
 - Perhitungan ruang kombinasi, entropi teoritis, estimasi waktu rata-rata dan waktu terburuk.
 - Animasi kandidat acak untuk menjelaskan proses pencarian.
 - Perbandingan kategori dalam satu panjang password.
@@ -27,4 +28,4 @@ Folder ini dapat diakses sebagai subdirektori jika GitHub Pages repository induk
 `https://andrewesgul.github.io/topics-in-programming/password-brute-force/`
 
 ## Batasan keamanan
-Ini adalah simulasi edukasi offline. Aplikasi tidak menerima atau menyimpan password nyata, tidak melakukan percobaan login, tidak mengakses jaringan, dan tidak membobol akun maupun sistem.
+Fitur input password diproses hanya di browser (client-side); nilai password tidak dikirim ke server atau disimpan oleh aplikasi. Ini adalah simulasi edukasi offline. Aplikasi tidak menerima atau menyimpan password nyata, tidak melakukan percobaan login, tidak mengakses jaringan, dan tidak membobol akun maupun sistem.
