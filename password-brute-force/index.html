@@ -70,39 +70,36 @@ function passwordStats(value){
  const extras=[...new Set(chars.filter(ch=>!/[a-zA-Z0-9]/.test(ch)&&!symbols.includes(ch)&&!/\\s/.test(ch)))];
  testPool=(lower?'abcdefghijklmnopqrstuvwxyz':'')+(upper?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'')+(digit?'0123456789':'')+(symbol?symbols:'')+(space?' ':'')+extras.join('');
  const pool=Math.max(1,[...new Set([...testPool])].length),L=chars.length,speed=Math.max(1,+$('speed').value||1);
- const logN=L*Math.log2(pool),logWorst=logN-Math.log2(speed),logAvg=logWorst-1;
+ const logN=L*Math.log2(pool)-Math.log2(pool-1),logWorst=logN-Math.log2(speed),logAvg=logWorst-1;
  function duration(logSeconds){if(logSeconds<0)return 'kurang dari 1 detik';const years=logSeconds-Math.log2(31557600);if(years>Math.log2(1e9))return 'lebih dari 1 miliar tahun';if(years>0)return fmt(Math.pow(2,years))+' tahun';return human(Math.pow(2,logSeconds))}
  function chance(guesses){const lp=Math.log2(guesses)-logN;if(lp>=0)return '100%';if(lp>-20)return fmt(Math.pow(2,lp)*100)+'%';return '≈ 2^'+fmt(lp)+'%'}
- $('passwordResult').innerHTML='<div class="k">Hasil analisis password</div><div class="v cyan" style="font-size:20px">'+L+' karakter · '+pool+' karakter dalam kumpulan</div><div class="note">Karakter terdeteksi: '+[lower?'huruf kecil':'',upper?'huruf besar':'',digit?'angka':'',symbol?'simbol':'',space?'spasi':'',extras.length?'karakter lain':''].filter(Boolean).join(', ')+'</div><div class="note" style="margin-top:6px">Ruang pencarian teoritis: '+(logN<52?fmt(Math.pow(2,logN)):'≈ 2^'+fmt(logN))+' kombinasi · Kecepatan asumsi: '+fmt(speed)+' tebakan/detik.</div>';
+ $('passwordResult').innerHTML='<div class="k">Hasil analisis password</div><div class="v cyan" style="font-size:20px">'+L+' karakter · '+pool+' karakter dalam kumpulan</div><div class="note">Karakter terdeteksi: '+[lower?'huruf kecil':'',upper?'huruf besar':'',digit?'angka':'',symbol?'simbol':'',space?'spasi':'',extras.length?'karakter lain':''].filter(Boolean).join(', ')+'</div><div class="note" style="margin-top:6px">Ruang pencarian teoritis (panjang 1–'+L+'): '+(logN<52?fmt(Math.pow(2,logN)):'≈ 2^'+fmt(logN))+' kandidat · Kecepatan asumsi: '+fmt(speed)+' tebakan/detik.</div>';
  $('oneGuess').textContent=chance(1);$('hundredGuess').textContent=chance(100);$('passwordAverage').textContent=duration(logAvg);$('passwordWorst').textContent=duration(logWorst);
  return {L,logN};
 }
 let alphabet=[],digits=[],targetValue='',targetRank=0n,totalCandidates=0n;
 function stop(){if(timer)clearInterval(timer);timer=null;$('start').disabled=false;$('stop').disabled=true}
 function nextCandidate(){
- let s=digits.map(i=>alphabet[i]).join('');
- for(let i=digits.length-1;i>=0;i--){digits[i]++;if(digits[i]<alphabet.length)return s;digits[i]=0}
- return null;
+ for(let i=digits.length-1;i>=0;i--){digits[i]++;if(digits[i]<alphabet.length)return;digits[i]=0}
+ digits=Array(digits.length+1).fill(0);
 }
 function run(){
  const target=$('samplePassword').value;
  if(!target){$('state').textContent='Status: masukkan password terlebih dahulu';$('state').className='warn';return}
- stop();stats=passwordStats(target);step=0;targetValue=target;alphabet=[...testPool];digits=Array(stats.L).fill(0);
+ stop();stats=passwordStats(target);step=0;targetValue=target;alphabet=[...testPool];digits=[0];
  if([...target].some(ch=>!alphabet.includes(ch))){$('state').textContent='Status: karakter target tidak tersedia dalam kumpulan pencarian';$('state').className='warn';return}
- totalCandidates=BigInt(alphabet.length)**BigInt(stats.L);
- targetRank=1n;
- for(const ch of target){targetRank=targetRank*BigInt(alphabet.length)+BigInt(alphabet.indexOf(ch));}
- // Convert the base-N rank into the number of attempts required (1-based).
- targetRank=targetRank-BigInt(alphabet.length)**BigInt(stats.L)+1n;
+ totalCandidates=0n;for(let n=1;n<=stats.L;n++)totalCandidates+=BigInt(alphabet.length)**BigInt(n);
+ let rankWithinLength=0n;for(const ch of target){rankWithinLength=rankWithinLength*BigInt(alphabet.length)+BigInt(alphabet.indexOf(ch));}
+ targetRank=rankWithinLength+1n;for(let n=1;n<stats.L;n++)targetRank+=BigInt(alphabet.length)**BigInt(n);
  $('state').textContent='Status: enumerasi berurutan berjalan';$('state').className='ok';$('start').disabled=true;$('stop').disabled=false;
- $('candidate').textContent='Target disembunyikan · '+stats.L+' karakter · urutan dimulai dari '+alphabet[0].repeat(stats.L);
+ $('candidate').textContent='Target disembunyikan · urutan dimulai dari a, b, c, ... z, aa, ab, ac, ...';
  $('attempt').textContent='Kandidat percobaan pertama sedang diproses...';
  timer=setInterval(()=>{
   let last='',found=false,batch=5000;
   for(let j=0;j<batch;j++){
    last=digits.map(i=>alphabet[i]).join('');step++;
    if(last===targetValue){found=true;break}
-   if(nextCandidate()===null){break}
+   nextCandidate();
   }
   $('attempt').textContent='Kandidat terakhir: '+last;
   $('counter').textContent=step.toLocaleString('id-ID')+' percobaan';
