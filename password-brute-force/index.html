@@ -33,11 +33,11 @@ footer{margin-top:30px;color:#8294af;font-size:12px;text-align:center}.disclaime
 <div class="sim" id="password-checker">
 <h2>01B / Uji & simulasi brute force</h2><p class="sub">Masukkan password, lalu jalankan simulasi untuk melihat kandidat percobaan, probabilitas tebakan, dan estimasi waktu pemecahan.</p>
 <label for="samplePassword">Password yang akan diuji</label><input id="samplePassword" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ketik password contoh" style="width:100%;background:#0a1424;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:12px;font:14px ui-monospace,monospace">
-<div class="actions"><button class="primary" id="start">▶ Uji password & jalankan simulasi</button><button class="secondary" id="reset">↺ Reset</button><button class="secondary" id="clearPassword">Hapus input</button></div>
+<div class="actions"><button class="primary" id="start">▶ Uji password & jalankan simulasi</button><button class="secondary" id="stop" disabled>■ Hentikan</button><button class="secondary" id="reset">↺ Reset</button><button class="secondary" id="clearPassword">Hapus input</button></div>
 <div class="metric" id="passwordResult" aria-live="polite" style="margin-top:14px"><div class="k">Hasil analisis</div><div class="v" style="font-size:17px">Masukkan password lalu jalankan simulasi.</div></div>
 <div class="twometrics" style="margin-top:10px"><div class="metric"><div class="k">Peluang dalam 1 tebakan</div><div class="v blue" id="oneGuess">—</div></div><div class="metric"><div class="k">Peluang dalam 100 tebakan</div><div class="v blue" id="hundredGuess">—</div></div><div class="metric"><div class="k">Estimasi waktu rata-rata</div><div class="v" id="passwordAverage" style="font-size:18px">—</div></div><div class="metric"><div class="k">Estimasi waktu terburuk</div><div class="v" id="passwordWorst" style="font-size:18px">—</div></div></div>
-<div class="sim"><h2>02 / Visualisasi percobaan</h2><div class="terminal" aria-live="polite"><div><span class="ok">●</span> simulator@cyberlab:~$ brute_force_demo</div><div id="candidate">Menunggu input password...</div><div id="attempt">Kandidat percobaan: —</div><div id="state" class="warn">Status: siap dijalankan</div></div><div class="scan"><i id="progress"></i></div><div class="row"><span class="note" id="progressText">Simulasi belum dimulai</span><span class="note" id="counter">0 / 100</span></div></div>
-<div class="note" style="margin-top:12px">Asumsi: password acak dan penyerang mengetahui kumpulan karakternya. Kata umum atau pola mudah ditebak dapat dipecahkan lebih cepat.</div>
+<div class="sim"><h2>02 / Visualisasi percobaan</h2><div class="terminal" aria-live="polite"><div><span class="ok">●</span> simulator@cyberlab:~$ brute_force_demo</div><div id="candidate">Menunggu input password...</div><div id="attempt">Kandidat percobaan: —</div><div id="state" class="warn">Status: siap dijalankan</div></div><div class="scan"><i id="progress"></i></div><div class="row"><span class="note" id="progressText">Simulasi belum dimulai</span><span class="note" id="counter">0 percobaan</span></div></div>
+<div class="note" style="margin-top:12px">Urutan pencarian: karakter per karakter secara leksikografis, dimulai dari a–z, lalu kombinasi dengan panjang yang sama. Simulasi berjalan sampai cocok atau dihentikan. Kecepatan animasi dipercepat dan bukan benchmark nyata.</div>
 <div class="disclaimer">Ini simulasi edukasi: kandidat yang ditampilkan bersifat contoh, bukan cracking sungguhan. Tidak ada percobaan login atau pengiriman/penyimpanan password.</div>
 </div></div><div class="card result"><div><h2>03 / Hasil perhitungan</h2><p class="sub">Jumlah kombinasi dan estimasi waktu pencarian secara teoritis.</p></div>
 <div class="metric"><div class="k">Total kemungkinan kombinasi</div><div class="v cyan" id="total">208.827.064.576</div></div>
@@ -72,22 +72,50 @@ function passwordStats(value){
  const pool=Math.max(1,[...new Set([...testPool])].length),L=chars.length,speed=Math.max(1,+$('speed').value||1);
  const logN=L*Math.log2(pool),logWorst=logN-Math.log2(speed),logAvg=logWorst-1;
  function duration(logSeconds){if(logSeconds<0)return 'kurang dari 1 detik';const years=logSeconds-Math.log2(31557600);if(years>Math.log2(1e9))return 'lebih dari 1 miliar tahun';if(years>0)return fmt(Math.pow(2,years))+' tahun';return human(Math.pow(2,logSeconds))}
- function chance(guesses){if(logN<52){const n=Math.pow(2,logN),p=1-Math.pow(1-1/n,guesses);return fmt(Math.min(1,p)*100)+'%'}const lp=Math.log2(guesses)-logN;if(lp>-20)return fmt(Math.pow(2,lp)*100)+'%';return '≈ 2^'+fmt(lp)+'%'}
+ function chance(guesses){const lp=Math.log2(guesses)-logN;if(lp>=0)return '100%';if(lp>-20)return fmt(Math.pow(2,lp)*100)+'%';return '≈ 2^'+fmt(lp)+'%'}
  $('passwordResult').innerHTML='<div class="k">Hasil analisis password</div><div class="v cyan" style="font-size:20px">'+L+' karakter · '+pool+' karakter dalam kumpulan</div><div class="note">Karakter terdeteksi: '+[lower?'huruf kecil':'',upper?'huruf besar':'',digit?'angka':'',symbol?'simbol':'',space?'spasi':'',extras.length?'karakter lain':''].filter(Boolean).join(', ')+'</div><div class="note" style="margin-top:6px">Ruang pencarian teoritis: '+(logN<52?fmt(Math.pow(2,logN)):'≈ 2^'+fmt(logN))+' kombinasi · Kecepatan asumsi: '+fmt(speed)+' tebakan/detik.</div>';
  $('oneGuess').textContent=chance(1);$('hundredGuess').textContent=chance(100);$('passwordAverage').textContent=duration(logAvg);$('passwordWorst').textContent=duration(logWorst);
  return {L,logN};
 }
-function randomCandidate(){const alphabet=[...testPool];let s='';for(let i=0;i<stats.L;i++)s+=alphabet[Math.floor(Math.random()*alphabet.length)];return s}
+let alphabet=[],digits=[],targetValue='',targetRank=0n,totalCandidates=0n;
+function stop(){if(timer)clearInterval(timer);timer=null;$('start').disabled=false;$('stop').disabled=true}
+function nextCandidate(){
+ let s=digits.map(i=>alphabet[i]).join('');
+ for(let i=digits.length-1;i>=0;i--){digits[i]++;if(digits[i]<alphabet.length)return s;digits[i]=0}
+ return null;
+}
 function run(){
  const target=$('samplePassword').value;
  if(!target){$('state').textContent='Status: masukkan password terlebih dahulu';$('state').className='warn';return}
- stop();stats=passwordStats(target);step=0;$('state').textContent='Status: simulasi tebakan berjalan';$('state').className='ok';$('start').disabled=true;
- $('candidate').textContent='Target disembunyikan · '+stats.L+' karakter · ruang pencarian ≈ 2^'+fmt(stats.logN);
- timer=setInterval(()=>{step++;$('attempt').textContent='Kandidat percobaan #'+step+': '+randomCandidate();$('progress').style.width=step+'%';$('progressText').textContent='Kandidat visual '+step+'/100 · peluang setelah 100 tebakan: '+$('hundredGuess').textContent;$('counter').textContent=step+' / 100';if(step>=100){stop();$('state').textContent='Status: 100 kandidat visual ditampilkan — target belum diverifikasi';$('state').className='warn';$('progressText').textContent='Demo selesai. Estimasi waktu adalah hasil perhitungan matematis, bukan durasi animasi.'}},120);
+ stop();stats=passwordStats(target);step=0;targetValue=target;alphabet=[...testPool];digits=Array(stats.L).fill(0);
+ if([...target].some(ch=>!alphabet.includes(ch))){$('state').textContent='Status: karakter target tidak tersedia dalam kumpulan pencarian';$('state').className='warn';return}
+ totalCandidates=BigInt(alphabet.length)**BigInt(stats.L);
+ targetRank=1n;
+ for(const ch of target){targetRank=targetRank*BigInt(alphabet.length)+BigInt(alphabet.indexOf(ch));}
+ // Convert the base-N rank into the number of attempts required (1-based).
+ targetRank=targetRank-BigInt(alphabet.length)**BigInt(stats.L)+1n;
+ $('state').textContent='Status: enumerasi berurutan berjalan';$('state').className='ok';$('start').disabled=true;$('stop').disabled=false;
+ $('candidate').textContent='Target disembunyikan · '+stats.L+' karakter · urutan dimulai dari '+alphabet[0].repeat(stats.L);
+ $('attempt').textContent='Kandidat percobaan pertama sedang diproses...';
+ timer=setInterval(()=>{
+  let last='',found=false,batch=5000;
+  for(let j=0;j<batch;j++){
+   last=digits.map(i=>alphabet[i]).join('');step++;
+   if(last===targetValue){found=true;break}
+   if(nextCandidate()===null){break}
+  }
+  $('attempt').textContent='Kandidat terakhir: '+last;
+  $('counter').textContent=step.toLocaleString('id-ID')+' percobaan';
+  const pct=targetRank>0n?Number((BigInt(step)*10000n)/targetRank)/100:0;
+  $('progress').style.width=Math.min(100,pct)+'%';
+  $('progressText').textContent='Kemajuan menuju target: '+Math.min(100,pct).toFixed(2)+'% · estimasi berdasarkan urutan kandidat';
+  if(found){stop();$('state').textContent='Status: PASSWORD DITEMUKAN';$('state').className='ok';$('candidate').textContent='Cocok ditemukan: '+last;$('progress').style.width='100%';$('progressText').textContent='Password ditemukan setelah '+step.toLocaleString('id-ID')+' percobaan berurutan.'}
+  else if(step>=Number.MAX_SAFE_INTEGER||last===null){stop();$('state').textContent='Status: batas simulasi tercapai';$('state').className='warn'}
+ },100);
 }
-function reset(){stop();step=0;stats=null;testPool='';$('candidate').textContent='Menunggu input password...';$('attempt').textContent='Kandidat percobaan: —';$('state').textContent='Status: siap dijalankan';$('state').className='warn';$('progress').style.width='0%';$('progressText').textContent='Simulasi belum dimulai';$('counter').textContent='0 / 100';$('passwordResult').innerHTML='<div class="k">Hasil analisis</div><div class="v" style="font-size:17px">Masukkan password lalu jalankan simulasi.</div>';['oneGuess','hundredGuess','passwordAverage','passwordWorst'].forEach(id=>$(id).textContent='—')}
+function reset(){stop();step=0;stats=null;testPool='';alphabet=[];digits=[];targetValue='';$('candidate').textContent='Menunggu input password...';$('attempt').textContent='Kandidat percobaan: —';$('state').textContent='Status: siap dijalankan';$('state').className='warn';$('progress').style.width='0%';$('progressText').textContent='Simulasi belum dimulai';$('counter').textContent='0 percobaan';$('passwordResult').innerHTML='<div class="k">Hasil analisis</div><div class="v" style="font-size:17px">Masukkan password lalu jalankan simulasi.</div>';['oneGuess','hundredGuess','passwordAverage','passwordWorst'].forEach(id=>$(id).textContent='—')}
 $('samplePassword').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
 $('clearPassword').addEventListener('click',()=>{$('samplePassword').value='';reset()});
-$('length').addEventListener('input',()=>{reset();calc()});$('speed').addEventListener('input',()=>{calc();if($('samplePassword').value)passwordStats($('samplePassword').value)});$('start').addEventListener('click',run);$('reset').addEventListener('click',reset);calc();
+$('length').addEventListener('input',()=>{reset();calc()});$('speed').addEventListener('input',()=>{calc();if($('samplePassword').value)passwordStats($('samplePassword').value)});$('start').addEventListener('click',run);$('stop').addEventListener('click',()=>{stop();$('state').textContent='Status: simulasi dihentikan oleh pengguna';$('state').className='warn'});$('reset').addEventListener('click',reset);calc();
 })();
 </script></body></html>
